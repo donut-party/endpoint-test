@@ -260,3 +260,9 @@
   (ds/with-*system* :with-routes
     (is (= (deth/response :get :book {:book/id 0})
            #:book{:id 0 :title "East of Eden"}))))
+
+(deftest response-data-type-test
+  (is (= :entity (deth/response-data-type {:a 1})))
+  (is (= :entities (deth/response-data-type [{:a 1} {:a 2}])))
+  (is (= :segments (deth/response-data-type [[:entities [:x :x/id [{:x/id 1}]]]])))
+  (is (nil? (deth/response-data-type "text"))))

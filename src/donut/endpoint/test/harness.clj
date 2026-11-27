@@ -215,10 +215,18 @@ Try adding (use-fixtures :each (ds/system-fixture :test-system-name)) to your te
    [:entities Entities]
    [:segments Segments]])
 
+(defn response-data-type
+  "`:entity`, `:entities` or `:segments`, or nil. Checks each branch of
+  `Response` with `m/validate` because what `m/parse` returns for `:orn` is
+  a vector in older malli and a `malli.core.Tag` record in newer malli"
+  [resp-data]
+  (some (fn [[branch _ schema]] (when (m/validate schema resp-data) branch))
+        (m/children Response)))
+
 (defn response-entities
   "Walk response data and return all entities from entity segments"
   [resp-data]
-  (let [[response-data-type _] (m/parse Response resp-data)]
+  (let [response-data-type (response-data-type resp-data)]
     (case response-data-type
       :entity   [resp-data]
       :entities resp-data
