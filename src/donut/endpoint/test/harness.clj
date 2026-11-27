@@ -162,11 +162,13 @@ Try adding (use-fixtures :each (ds/system-fixture :test-system-name)) to your te
               (string? path-or-route-name)  (assoc :path path-or-route-name)
               (keyword? path-or-route-name) (assoc :route-name path-or-route-name)))))
 
-#_:clj-kondo/ignore
 (defn handle-request
-  "Perform a request with the system's ring handler"
-  ([{:keys [path route-name route-params body-params query-params content-type] :as req-map}]
-   ((handler) req-map))
+  "Perform a request with the system's ring handler. Takes the same arguments
+  as `request`: a request map (`:method`, `:route-name` or `:path`,
+  `:route-params`, `:query-params`, `:body-params`, `:content-type`) or
+  positional args."
+  ([req-map]
+   ((handler) (request req-map)))
   ([method path-or-route-name & [route-params body-params query-params]]
    ((handler) (request method path-or-route-name route-params body-params query-params))))
 
@@ -267,10 +269,9 @@ Try adding (use-fixtures :each (ds/system-fixture :test-system-name)) to your te
   [resp-data test-ent-attrs]
   ((comparison-entities test-ent-attrs resp-data) test-ent-attrs))
 
-#_:clj-kondo/ignore
 (defn response
   "Comp of handle-request and read-body; handles a request and reads the body."
-  ([{:keys [path route-name route-params body-params query-params content-type] :as req-map}]
+  ([req-map]
    (read-body (handle-request req-map)))
   ([method path-or-route-name & [route-params body-params query-params]]
    (read-body (handle-request method path-or-route-name route-params body-params query-params))))

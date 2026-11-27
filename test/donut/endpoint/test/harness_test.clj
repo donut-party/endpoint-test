@@ -181,6 +181,21 @@
            (-> (deth/handle-request :get ::test)
                (dissoc :body))))))
 
+(deftest handle-request-map-test
+  (ds/with-*system* ::req-test
+    (testing "the map form builds the same ring request as the positional form"
+      (is (= (dissoc (deth/handle-request :get ::test-id {:id 1}) :body)
+             (dissoc (deth/handle-request {:method :get :route-name ::test-id :route-params {:id 1}}) :body))))
+    (testing "and honors :content-type"
+      (let [req (deth/handle-request {:method       :post
+                                      :route-name   ::test
+                                      :content-type :json
+                                      :body-params  {:a 1}})]
+        (is (= "/api/test" (:uri req)))
+        (is (= "application/json" (get-in req [:headers "content-type"])))
+        (is (= {:a 1} (deth/read-body {:headers {"Content-Type" "application/json"}
+                                       :body    (:body req)})))))))
+
 ;; -------------------------
 ;; response data predicates
 ;; -------------------------
